@@ -36,6 +36,7 @@ import {
   readDurableEvents,
   readSyntheticEvents,
   isSyntheticDone,
+  countPageFiles,
   CrawlConflictError,
   CrawlValidationError,
   CrawlControlError,
@@ -223,6 +224,11 @@ function eventsHandler(req: Request, res: Response): void {
         cursor = evt.seq;
         if (TERMINAL_KINDS.has(evt.type)) doneSent = true;
       }
+      // Always emit a synthetic progress event so the client sees live page counts
+      // even after switching to the durable event log (which has no progress rows).
+      const [pageCount, status] = await Promise.all([countPageFiles(runId), getCrawlStatus(runId)]);
+      cursor++;
+      send({ seq: cursor, type: "progress", ts: new Date().toISOString(), synthetic: true, message: `${pageCount} pages`, url: null, statusCode: null, crawled: pageCount, state: status?.state ?? "unknown" });
       return doneSent;
     }
     const { events, lastLogLine: nextLine } = await readSyntheticEvents(runId, cursor, lastLogLine);

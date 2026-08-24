@@ -354,6 +354,7 @@ export function AddSourceForm({ open, onClose }: Props) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="My WordPress Site"
                   className={inputClass}
+                  autoFocus
                 />
               </div>
 
